@@ -1,28 +1,32 @@
 # 🎬 YT Downloader
 
-A web-based YouTube video & audio downloader with batch download support, multi-threaded acceleration, and a clean web UI.
+A web-based YouTube downloader with a modern UI, batch downloads, multi-threaded acceleration, and playlist/channel support.
 
-![Python](https://img.shields.io/badge/Python-3.8+-blue.svg)
-![Flask](https://img.shields.io/badge/Flask-Web_UI-000000.svg)
-![License](https://img.shields.io/badge/License-MIT-green.svg)
+![Python](https://img.shields.io/badge/Python-3.8+-3776AB?style=flat-square&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-3.0+-000000?style=flat-square&logo=flask&logoColor=white)
+![yt--dlp](https://img.shields.io/badge/yt--dlp-latest-FF0000?style=flat-square&logo=youtube&logoColor=white)
 
 ## ✨ Features
 
-- 📥 Download videos from **YouTube** in best quality (MP4)
-- 🎵 Extract **audio only** (MP3) from YouTube videos
-- 📋 **Batch download** — paste multiple URLs at once
-- 🔗 **Smart URL extraction** — paste messy share text, auto-extracts the URL
-- ⚡ **Multi-threaded downloads** — aria2c integration for IDM-like speed
-- 📊 Real-time progress tracking via SSE
-- 📂 **Playlist & Channel support** — auto-expand and download all videos
-- 🔄 **Skip duplicates** — detects already-downloaded videos
-- 🌐 **Web UI** — runs on `localhost:8899`, no desktop app needed
+- 📥 **Video download** — Best quality MP4 with configurable max resolution
+- 🎵 **Audio extraction** — MP3 at 192kbps via FFmpeg
+- 📋 **Batch download** — Paste multiple URLs, one per line
+- 🔗 **Smart URL parsing** — Paste messy share text, auto-extracts the clean URL
+- ⚡ **Multi-threaded** — aria2c integration (5 connections per file, IDM-like speed)
+- 📂 **Playlist & Channel** — Auto-expand playlist/channel URLs into individual videos
+- 🔍 **Playlist scanner** — Preview all videos before downloading, see which are already downloaded
+- 🔄 **Skip duplicates** — Automatically skips already-downloaded videos
+- 🎯 **Quality selection** — Choose max resolution (360p / 480p / 720p / 1080p / best)
+- 🧵 **Concurrent downloads** — Configurable thread count for batch jobs
+- 📊 **Real-time progress** — Server-Sent Events (SSE) for live download tracking
+- 📁 **Custom download folder** — Change output directory via file picker
+- 🌐 **Web UI** — Clean interface on `localhost:8899`
 
 ---
 
-## 🛠 Installation
+## 🚀 Quick Start
 
-### 1. Clone & install
+### 1. Install
 
 ```bash
 git clone https://github.com/harozx/yt_downloader.git
@@ -32,45 +36,48 @@ pip install -r requirements.txt
 
 ### 2. Install FFmpeg
 
-**Windows:**
-- Download from [ffmpeg.org](https://ffmpeg.org/download.html)
-- Add `ffmpeg/bin` to your system PATH
+| OS | Command |
+|---|---|
+| **Windows** | Download from [ffmpeg.org](https://ffmpeg.org/download.html), add to PATH |
+| **macOS** | `brew install ffmpeg` |
+| **Linux** | `sudo apt install ffmpeg` |
 
-**macOS:** `brew install ffmpeg`
+### 3. (Optional) Install aria2c
 
-**Linux:** `sudo apt install ffmpeg`
+For faster downloads, place [`aria2c.exe`](https://github.com/aria2/aria2/releases) in the project root.  
+Without it, yt-dlp's default downloader is used (still works, just slower).
 
-### 3. (Optional) Install aria2c for faster downloads
-
-Download [aria2](https://github.com/aria2/aria2/releases) and place `aria2c.exe` in the project root.
-Without aria2, downloads will use the default yt-dlp downloader.
-
----
-
-## 🚀 Usage
+### 4. Run
 
 ```bash
 python app.py
 ```
 
-Opens `http://localhost:8899` in your browser automatically.
+Or on Windows, double-click `run.bat`.
 
-### Download Modes
+Opens `http://localhost:8899` automatically. If already running, opens a new browser tab instead.
 
-| Mode | Description |
-|---|---|
-| **Video** | Best quality MP4 (configurable resolution) |
-| **Audio** | MP3 at 192kbps |
+---
 
-### Batch Download
+## 🎮 How It Works
 
-1. Paste URLs (one per line) in the input box
-2. Choose video or audio format
-3. Click **Download**
-
-### Playlist / Channel
-
-Paste a playlist or channel URL — the tool auto-expands and downloads all videos (skips Shorts and live streams).
+```
+Browser (Web UI)
+    │
+    ├── POST /api/download        → Start batch download job
+    ├── POST /api/scan_playlist   → Preview playlist/channel videos
+    ├── GET  /api/progress/:id    → SSE stream for real-time progress
+    ├── POST /api/change_download_path → Pick output folder
+    └── POST /api/shutdown        → Kill server
+    │
+Flask Server (app.py)
+    │
+    └── Downloader Engine (downloader.py)
+            │
+            ├── yt-dlp        → Video/audio extraction
+            ├── aria2c        → Multi-connection acceleration
+            └── FFmpeg        → Audio conversion (MP4 → MP3)
+```
 
 ---
 
@@ -78,29 +85,34 @@ Paste a playlist or channel URL — the tool auto-expands and downloads all vide
 
 ```
 yt_downloader/
-├── app.py              # Flask web server & API endpoints
-├── downloader.py       # yt-dlp download engine
-├── utils.py            # URL validation helpers
-├── requirements.txt    # Python dependencies (flask, yt-dlp, tqdm)
+├── app.py              # Flask server & REST API
+├── downloader.py       # yt-dlp engine (download, playlist, convert)
+├── utils.py            # URL validation
+├── requirements.txt    # Dependencies: flask, yt-dlp, tqdm
 ├── run.bat             # Windows quick launcher
-├── templates/          # HTML templates (Web UI)
-├── static/             # CSS, JS assets
-└── downloads/          # Downloaded files (auto-created, gitignored)
+├── templates/
+│   └── index.html      # Web UI template
+├── static/
+│   ├── css/style.css   # UI styles
+│   └── js/app.js       # Frontend logic
+└── downloads/          # Output folder (auto-created, gitignored)
 ```
 
-## 🔧 Tech Stack
+## 🛠 Tech Stack
 
-- **[yt-dlp](https://github.com/yt-dlp/yt-dlp)** — YouTube download engine
-- **[Flask](https://flask.palletsprojects.com/)** — Web UI server
-- **[aria2c](https://aria2.github.io/)** — Multi-connection download accelerator
-- **[FFmpeg](https://ffmpeg.org/)** — Audio extraction & format conversion
-- **[tqdm](https://tqdm.github.io/)** — CLI progress bars
+| Tool | Purpose |
+|---|---|
+| [**yt-dlp**](https://github.com/yt-dlp/yt-dlp) | YouTube download engine |
+| [**Flask**](https://flask.palletsprojects.com/) | Web server & API |
+| [**aria2c**](https://aria2.github.io/) | Multi-connection download accelerator |
+| [**FFmpeg**](https://ffmpeg.org/) | Audio extraction & format conversion |
+| [**tqdm**](https://tqdm.github.io/) | CLI progress bars |
 
 ---
 
 ## ⚠️ Disclaimer
 
-This tool is for **personal use only**. Please respect the terms of service of each platform and copyright laws.
+This tool is for **personal use only**. Respect the terms of service of each platform and copyright laws.
 
 ## 📄 License
 
