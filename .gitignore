@@ -5,29 +5,13 @@ __pycache__/
 *.so
 .Python
 build/
-develop-eggs/
 dist/
-downloads/
-eggs/
-.eggs/
-lib/
-lib64/
-parts/
-sdist/
-var/
-wheels/
 *.egg-info/
-.installed.cfg
 *.egg
-
-# Virtual Environment
 venv/
-ENV/
-env/
 .venv/
 
 # PyInstaller
-*.manifest
 *.spec
 
 # IDE
@@ -37,13 +21,16 @@ env/
 *.swo
 *~
 
-# Downloaded videos
+# Downloaded content
 downloads/
 *.mp4
 *.mp3
 *.webm
 *.mkv
 *.m4a
+
+# Binary tools (user should download separately)
+aria2c.exe
 
 # Logs
 *.log
@@ -54,11 +41,6 @@ logs/
 Thumbs.db
 desktop.ini
 
-# Playwright
-playwright/.cache/
-
-# Misc
-*.bak
-*.tmp
+# Env
 .env
 .env.local

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>YouTube Downloader</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header style="display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h1 style="margin: 0;">🎬 Video Downloader</h1>
+                <p class="subtitle" style="margin-top: 5px; margin-bottom: 0;">YouTube</p>
+            </div>
+            <button id="shutdownBtn" class="btn" style="background-color: var(--error, #f44336); padding: 0.5rem 1rem; font-size: 0.9rem; flex: 0; min-width: auto;">🛑 Tắt Ứng Dụng</button>
+        </header>
+
+        <main class="card">
+            <div class="form-group" style="display:none;">
+                <label for="platform">Nền tảng</label>
+                <select id="platform">
+                    <option value="youtube" selected>🎥 YouTube</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="urls">URLs (mỗi dòng 1 link)</label>
+                <textarea id="urls" rows="6" placeholder="https://www.youtube.com/watch?v=...&#10;https://youtu.be/...&#10;https://www.youtube.com/watch?v=..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label>Định dạng</label>
+                <div class="radio-group">
+                    <label class="radio-label">
+                        <input type="radio" name="format" value="video" checked>
+                        <span class="radio-custom"></span>
+                        📹 Video (MP4)
+                    </label>
+                    <label class="radio-label">
+                        <input type="radio" name="format" value="audio">
+                        <span class="radio-custom"></span>
+                        🎵 Audio (MP3)
+                    </label>
+                </div>
+            </div>
+
+            <div class="form-group" style="margin-top: 15px;">
+                <label>Thư mục tải xuống</label>
+                <div style="display: flex; gap: 10px; align-items: center;">
+                    <input type="text" id="downloadPath" value="{{ default_path }}" readonly style="flex: 1; background-color: var(--bg-hover); padding: 0.8rem; border: 1px solid var(--border); border-radius: 8px; color: var(--text);">
+                    <button id="changePathBtn" class="btn-secondary" title="Thay đổi thư mục">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" style="width:20px; height:20px; display:block;">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div class="form-group" id="quality-group" style="margin-top: 15px;">
+                <label for="quality">Chất lượng tối đa</label>
+                <select id="quality">
+                    <option value="best">Cao nhất có thể</option>
+                    <option value="2160">4K (2160p)</option>
+                    <option value="1440">2K (1440p)</option>
+                    <option value="1080">Full HD (1080p)</option>
+                    <option value="720" selected>HD (720p)</option>
+                    <option value="480">SD (480p)</option>
+                    <option value="360">360p</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label for="threads">Số luồng tải đồng thời (Tối đa)</label>
+                <input type="number" id="threads" value="8" min="1" max="32" style="width: 100%; padding: 0.8rem; border: 1px solid var(--border); border-radius: 8px; background: var(--bg-hover); color: var(--text);">
+                <small style="color: var(--text-light); margin-top: 5px; display: block;">Mặc định: 8 luồng (Thích hợp cho máy có 16GB-32GB RAM)</small>
+            </div>
+
+            <div class="form-group" style="margin-top: 15px; margin-bottom: 20px;">
+                <label class="checkbox-label" style="display: flex; align-items: center; gap: 10px; cursor: pointer;">
+                    <input type="checkbox" id="skipDownloaded" checked style="width: 18px; height: 18px;">
+                    <span>Tự động bỏ qua các video đã có trên máy (Chỉ tải video mới)</span>
+                </label>
+            </div>
+
+            <div class="form-group" style="margin-bottom: 20px;">
+                <label for="maxVideos">Giới hạn số video tải xuống từ Playlist (0 = không giới hạn)</label>
+                <input type="number" id="maxVideos" value="0" min="0" style="width: 100%; padding: 0.8rem; border: 1px solid var(--border); border-radius: 8px; background-color: var(--input-bg, #1e1e2d); color: var(--text);">
+                <small style="color: var(--text-light); margin-top: 5px; display: block;">Nếu thiết lập ví dụ 150, hệ thống sẽ lấy 150 video mới nhất từ kênh. Nếu bạn đã có 27 video, nó tự động bỏ qua chúng và tải bổ sung 123 video thay thế.</small>
+            </div>
+
+            <div style="display: flex; gap: 10px;">
+                <button id="downloadBtn" class="btn-primary" style="flex: 1; padding: 1rem;">
+                    <span class="btn-text">⬇️ Tải xuống</span>
+                    <span class="btn-loading" style="display:none;">⏳ Đang xử lý...</span>
+                </button>
+            </div>
+        </main>
+
+        <section id="progressSection" class="card" style="display:none;">
+            <h2>📊 Tiến trình</h2>
+            <div class="progress-bar">
+                <div class="progress-fill" id="progressFill"></div>
+            </div>
+            <p id="progressText">Đang chuẩn bị...</p>
+            <p id="currentUrl" class="current-url"></p>
+        </section>
+
+        <section id="resultsSection" class="card" style="display:none;">
+            <h2>✅ Kết quả</h2>
+            <ul id="resultsList"></ul>
+        </section>
+
+    </div>
+
+    <script src="/static/js/app.js"></script>
+</body>
+</html>
